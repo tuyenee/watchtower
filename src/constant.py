@@ -1,0 +1,2 @@
+REPO_URL_SLUG = "repo"
+REPO_URL_QUERY_TARGET = "target"

@@ -1,0 +1,67 @@
+import streamlit as st
+import structlog
+from st_diff_viewer import diff_viewer
+from src.constant import REPO_URL_QUERY_TARGET
+from src.repository_index import RepoIndex
+from src.git_repo import GitRepository
+from src.helper import extract_file_path
+
+log = structlog.get_logger()
+
+target = None
+if REPO_URL_QUERY_TARGET in st.query_params:
+    target = st.query_params[REPO_URL_QUERY_TARGET]
+
+repo_index = RepoIndex()
+
+if target is None:
+    st.header("Repositories:")
+    repo_index.render()
+else:
+    # find the target repo
+    repo = repo_index.get_repo_by_id(target)
+    git_repo = GitRepository(target)
+
+    # get the latest tag
+    latest_tag = git_repo.get_lastest_tag()
+
+   
+    # view
+    st.header(repo.name)
+    # perform a git fetch
+    if st.button("Git fetch"):
+        for remote in git_repo.repo.remotes:
+            log.debug(f"Fetching from {remote}")
+            remote.fetch()
+    st.write(repo)
+    # st.markdown(f"Lastest tag: `{latest_tag}`")
+    # st.markdown(f"Last tested: `{repo.last_tested_tag}`")
+
+    compare_tag_new = st.text_input("New tag (default: latest)", value=latest_tag)
+    compare_tag_base = st.text_input("Base tag (default: last tested)", value=repo.last_tested_tag)
+
+    # get the php files being changed
+    diff_files_filtered = git_repo.diff_tag_file_only(compare_tag_new, compare_tag_base, "*.php")
+
+    st.markdown(f"Showing output of `git diff {compare_tag_new} {compare_tag_base} --stat -- *.php`")
+    for index, changed_file in enumerate(diff_files_filtered):
+        # Sometimes there are duplicate changed_file. Make sure the key is unique
+        unique_key = f"{index}_{changed_file}"
+
+        if st.button(changed_file, key=unique_key):
+            # Show the changes here 
+
+            # This approach didn't work well because there were no tool to render git-diff output
+            # Calculate changes since last_tested_tag
+            # git diff v30.0.4 v31.0.1rc2 -- apps/oauth2/**/*.php
+            # filename = extract_file_path(changed_file)
+            # log.debug(f"Calculating diff between {latest_tag} and {repo.last_tested_tag} for {filename}")
+            # file_diff = git_repo.repo.git.execute(["git", "diff", "--color-words", "--no-index", latest_tag, repo.last_tested_tag, "--", filename])
+            # log.debug("Calculating diff finished")
+            # st.write(file_diff)
+
+            # Get file content at new/old tag
+            filename = extract_file_path(changed_file)
+            new_file = git_repo.get_file_content_at_tag(compare_tag_new, filename)
+            old_file = git_repo.get_file_content_at_tag(compare_tag_base, filename)
+            diff_viewer(old_file, new_file, split_view=False)
