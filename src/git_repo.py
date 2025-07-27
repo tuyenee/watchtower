@@ -26,12 +26,11 @@ class GitRepository:
         log.debug(f"Initiating repo object {repo_path}")
         self.repo_path = repo_path
         if os.path.exists(os.path.join(repo_path, ".git")):
-            self.repo = git.Repo(repo_path)
-            
+            self.repo = git.Repo(repo_path)            
         else:
             self.repo = None
             log.error("⚠️ Repository not found. Initialize it first.")
-    
+
     def get_file_content_at_tag(self, tag_name: str, file_path: str) -> str:
         """
         Retrieve the content of a file at a specific Git tag.
@@ -47,6 +46,17 @@ class GitRepository:
         tag_commit = self.repo.tags[tag_name].commit
         blob = tag_commit.tree / file_path
         return blob.data_stream.read().decode('utf-8')
+    
+    def get_latest_tags(self, count=20):
+        """
+        Returns the latest tags of the git repo (amount specified by count)
+
+        Returns an array of gitpython tag objects
+        """
+        # get the latest tags
+        all_tags = sorted(self.repo.tags, key=lambda t: t.commit.committed_datetime, reverse=True)
+        n_latest_tag = all_tags[:count]
+        return n_latest_tag
 
     def get_lastest_tag(self): 
         """
@@ -54,10 +64,8 @@ class GitRepository:
 
         Returns gitpython tag object
         """    
-        # get the latest tag
-        tags = sorted(self.repo.tags, key=lambda t: t.commit.committed_datetime)
-        latest_tag = str(tags[-1])
-        return latest_tag
+        latest_tag = self.get_latest_tags(1)
+        return latest_tag[0]
     
     def diff_tag_file_only(self, tag_a: str, tag_b: str, filter:str="*.php") -> list:
         """

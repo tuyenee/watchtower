@@ -23,7 +23,7 @@ else:
     git_repo = GitRepository(target)
 
     # get the latest tag
-    latest_tag = git_repo.get_lastest_tag()
+    latest_tag = str(git_repo.get_lastest_tag())
 
    
     # view
@@ -33,9 +33,11 @@ else:
         for remote in git_repo.repo.remotes:
             log.debug(f"Fetching from {remote}")
             remote.fetch()
-    st.write(repo)
-    # st.markdown(f"Lastest tag: `{latest_tag}`")
-    # st.markdown(f"Last tested: `{repo.last_tested_tag}`")
+
+    latest_tags = [{"tag":str(item),"date": item.commit.committed_datetime} for item in git_repo.get_latest_tags()]
+    col1, col2 = st.columns(2)
+    col1.write(repo)
+    col2.table(latest_tags)
 
     compare_tag_new = st.text_input("New tag (default: latest)", value=latest_tag)
     compare_tag_base = st.text_input("Base tag (default: last tested)", value=repo.last_tested_tag)
