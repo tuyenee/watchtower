@@ -1,3 +1,6 @@
-gitpython
-structlog
-st-diff-viewer
+GitPython==3.1.45
+numpy==2.3.2
+pandas==2.3.1
+st_diff_viewer==1.0.7
+streamlit==1.48.0
+structlog==25.4.0
