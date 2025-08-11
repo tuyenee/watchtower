@@ -30,7 +30,7 @@ class Nextcloud:
         for method_name in self.AVAILABLE_TESTS:
             test_method = getattr(self, method_name)
             new_rating = test_method(file_path, file_diff)
-            if new_rating.score > current_rating.score
+            if new_rating.score > current_rating.score:
                 current_rating = new_rating
         return current_rating
         pass
