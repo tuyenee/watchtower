@@ -43,9 +43,9 @@ else:
     compare_tag_base = st.text_input("Base tag (default: last tested)", value=repo.last_tested_tag)
 
     # get the php files being changed
-    diff_files_filtered = git_repo.diff_tag_file_only(compare_tag_new, compare_tag_base, "*.php")
+    diff_files_filtered = git_repo.diff_tag_file_only(compare_tag_base, compare_tag_new, "*.php")
 
-    st.markdown(f"Showing output of `git diff {compare_tag_new} {compare_tag_base} --stat -- *.php`")
+    st.markdown(f"Showing output of `git diff {compare_tag_base} {compare_tag_new} --stat -- *.php`")
     for index, changed_file in enumerate(diff_files_filtered):
         # Sometimes there are duplicate changed_file. Make sure the key is unique
         unique_key = f"{index}_{changed_file}"
@@ -65,5 +65,9 @@ else:
             # Get file content at new/old tag
             filename = extract_file_path(changed_file)
             new_file = git_repo.get_file_content_at_tag(compare_tag_new, filename)
-            old_file = git_repo.get_file_content_at_tag(compare_tag_base, filename)
+            try:
+                # if a file does not exist in the old tag, a KeyError will be raised
+                old_file = git_repo.get_file_content_at_tag(compare_tag_base, filename)
+            except KeyError as e:
+                old_file = ''
             diff_viewer(old_file, new_file, split_view=False)
