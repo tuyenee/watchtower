@@ -27,7 +27,7 @@ class RepoView:
                 st.write("Repo has been initiated already.")
             else:
                 st.write("Repo is not present, cloning from Git URL.")
-                git_repo = GitRepository(repo_path=new_repo.path)
+                git_repo = GitRepository(repo_path=new_repo.id)
                 git_repo.clone_repo(f"{git_url}.git")
                 st.write("Cloned successfully.")
             

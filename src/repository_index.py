@@ -42,7 +42,8 @@ class RepoIndex:
         
     def add_repo(self, new_repo: Repo):
         new_repo_json = json.loads(new_repo.to_json())
-        self.data.append(new_repo_json)
+        # self.data.append(new_repo_json)
+        self.data[new_repo_json["id"]] = new_repo_json
         self._save()
         pass
 
