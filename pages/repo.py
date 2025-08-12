@@ -4,7 +4,7 @@ from st_diff_viewer import diff_viewer
 from src.constant import REPO_URL_QUERY_TARGET
 from src.repository_index import RepoIndex
 from src.git_repo import GitRepository
-from src.helper import extract_file_path
+from src.helper import extract_file_path, disambiguate_file_path
 
 log = structlog.get_logger()
 
@@ -64,6 +64,12 @@ else:
 
             # Get file content at new/old tag
             filename = extract_file_path(changed_file)
+
+            # Sometimes gitpython returns ambiguous paths, i.e. .../routes/routesCalendarIntegrationController.php
+            # We need to disambiguate them
+            if ".../" in filename:
+                filename = disambiguate_file_path(repo.storage_path, filename).pop()
+
             new_file = git_repo.get_file_content_at_tag(compare_tag_new, filename)
             try:
                 # if a file does not exist in the old tag, a KeyError will be raised
