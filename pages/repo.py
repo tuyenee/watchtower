@@ -39,41 +39,45 @@ else:
     col1.write(repo)
     col2.table(latest_tags)
 
-    compare_tag_new = st.text_input("New tag (default: latest)", value=latest_tag)
-    compare_tag_base = st.text_input("Base tag (default: last tested)", value=repo.last_tested_tag)
+    compare_tag_new = st.selectbox(f"New tag, i.e. {latest_tag}", [str(item) for item in git_repo.get_latest_tags()], index=None)
+    compare_tag_base = st.text_input(f"Base tag, defaults to last tested tag ({repo.last_tested_tag})", value=repo.last_tested_tag)
 
-    # get the php files being changed
-    diff_files_filtered = git_repo.diff_tag_file_only(compare_tag_base, compare_tag_new, "*.php")
 
-    st.markdown(f"Showing output of `git diff {compare_tag_base} {compare_tag_new} --stat -- *.php`")
-    for index, changed_file in enumerate(diff_files_filtered):
-        # Sometimes there are duplicate changed_file. Make sure the key is unique
-        unique_key = f"{index}_{changed_file}"
 
-        if st.button(changed_file, key=unique_key):
-            # Show the changes here 
+    # If the inputs are set, calculate diff
+    if compare_tag_new is not None and len(compare_tag_new) > 0 and len(compare_tag_base) > 0:
+        # get the php files being changed
+        diff_files_filtered = git_repo.diff_tag_file_only(compare_tag_base, compare_tag_new, "*.php")
 
-            # This approach didn't work well because there were no tool to render git-diff output
-            # Calculate changes since last_tested_tag
-            # git diff v30.0.4 v31.0.1rc2 -- apps/oauth2/**/*.php
-            # filename = extract_file_path(changed_file)
-            # log.debug(f"Calculating diff between {latest_tag} and {repo.last_tested_tag} for {filename}")
-            # file_diff = git_repo.repo.git.execute(["git", "diff", "--color-words", "--no-index", latest_tag, repo.last_tested_tag, "--", filename])
-            # log.debug("Calculating diff finished")
-            # st.write(file_diff)
+        st.markdown(f"Showing output of `git diff {compare_tag_base} {compare_tag_new} --stat -- *.php`")
+        for index, changed_file in enumerate(diff_files_filtered):
+            # Sometimes there are duplicate changed_file. Make sure the key is unique
+            unique_key = f"{index}_{changed_file}"
 
-            # Get file content at new/old tag
-            filename = extract_file_path(changed_file)
+            if st.button(changed_file, key=unique_key):
+                # Show the changes here 
 
-            # Sometimes gitpython returns ambiguous paths, i.e. .../routes/routesCalendarIntegrationController.php
-            # We need to disambiguate them
-            if ".../" in filename:
-                filename = disambiguate_file_path(repo.storage_path, filename).pop()
+                # This approach didn't work well because there were no tool to render git-diff output
+                # Calculate changes since last_tested_tag
+                # git diff v30.0.4 v31.0.1rc2 -- apps/oauth2/**/*.php
+                # filename = extract_file_path(changed_file)
+                # log.debug(f"Calculating diff between {latest_tag} and {repo.last_tested_tag} for {filename}")
+                # file_diff = git_repo.repo.git.execute(["git", "diff", "--color-words", "--no-index", latest_tag, repo.last_tested_tag, "--", filename])
+                # log.debug("Calculating diff finished")
+                # st.write(file_diff)
 
-            new_file = git_repo.get_file_content_at_tag(compare_tag_new, filename)
-            try:
-                # if a file does not exist in the old tag, a KeyError will be raised
-                old_file = git_repo.get_file_content_at_tag(compare_tag_base, filename)
-            except KeyError as e:
-                old_file = ''
-            diff_viewer(old_file, new_file, split_view=False)
+                # Get file content at new/old tag
+                filename = extract_file_path(changed_file)
+
+                # Sometimes gitpython returns ambiguous paths, i.e. .../routes/routesCalendarIntegrationController.php
+                # We need to disambiguate them
+                if ".../" in filename:
+                    filename = disambiguate_file_path(repo.storage_path, filename).pop()
+
+                new_file = git_repo.get_file_content_at_tag(compare_tag_new, filename)
+                try:
+                    # if a file does not exist in the old tag, a KeyError will be raised
+                    old_file = git_repo.get_file_content_at_tag(compare_tag_base, filename)
+                except KeyError as e:
+                    old_file = ''
+                diff_viewer(old_file, new_file, split_view=False)
