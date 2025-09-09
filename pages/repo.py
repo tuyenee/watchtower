@@ -4,6 +4,7 @@ from st_diff_viewer import diff_viewer
 from src.constant import REPO_URL_QUERY_TARGET
 from src.repository_index import RepoIndex
 from src.git_repo import GitRepository
+from src.repo import Repo
 from src.helper import extract_file_path, disambiguate_file_path
 
 log = structlog.get_logger()
@@ -36,7 +37,9 @@ else:
 
     latest_tags = [{"tag":str(item),"date": item.commit.committed_datetime} for item in git_repo.get_latest_tags()]
     col1, col2 = st.columns(2)
-    col1.write(repo)
+    col1.write(repo.git_remote)
+    repo_notes = col1.text_area("Notes", key="repo_notes", value=repo.notes)
+    col1.button("Save repo", on_click=repo.set_note, args=[repo_notes])
     col2.table(latest_tags)
 
     compare_tag_new = st.selectbox(f"New tag, i.e. {latest_tag}", [str(item) for item in git_repo.get_latest_tags()], index=None)

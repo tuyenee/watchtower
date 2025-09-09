@@ -13,7 +13,7 @@ class RepositoryIndexView:
         Args:
             repo_list (list): List of repo metadata objects (dict, see repositories.json).
         """
-        for repo in repo_list.data:
+        for repo in repo_list:
             repo_name = repo["name"]
             st.write(f"[{repo_name}](https://foobar)")
        
@@ -25,8 +25,8 @@ class RepositoryIndexView:
         Args:
             repo_list (RepoIndex): A RepoIndex object (dict, see repositories.json).
         """
-        for repo_id in repo_list.data:
-            repo = repo_list.data[repo_id]
+        for repo_id in repo_list:
+            repo = repo_list[repo_id]
             repo_name = repo["name"]
             repo_id = repo["id"]
             st.sidebar.write(f"[{repo_name}](/{REPO_URL_SLUG}?{REPO_URL_QUERY_TARGET}={repo_id})")

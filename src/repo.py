@@ -1,9 +1,11 @@
 import os
-import json
+import structlog
+from src.service.repository_index import RepoIndexService
 
+log = structlog.get_logger()
 class Repo:
     STORAGE_PATH = "_data"
-    def __init__(self, name, git_remote, id, last_tested_tag = None):
+    def __init__(self, name, git_remote, id, last_tested_tag = None, notes: str = ""):
         """
         Represents a repository for metadata management
 
@@ -17,6 +19,7 @@ class Repo:
         self.git_remote = git_remote
         self.id = id
         self.last_tested_tag = last_tested_tag
+        self.notes = notes
 
     @property
     def storage_path(self) -> str:
@@ -31,5 +34,15 @@ class Repo:
             "git_remote": self.git_remote,
             "id": self.id,
             "last_tested_tag": self.last_tested_tag,
+            "notes": self.notes
         }
-        return json.dumps(data)
+        return data
+
+    def set_note(self, notes):
+        log.debug(f"Setting note: {notes}")
+        self.notes = notes
+        return self._save()
+
+    def _save(self):
+        repo_index_service = RepoIndexService()
+        repo_index_service.update_repo(self.to_json())
