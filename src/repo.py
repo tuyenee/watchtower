@@ -43,6 +43,11 @@ class Repo:
         self.notes = notes
         return self._save()
 
+    def set_last_tested(self, tag):
+        log.debug(f"Setting tag as fully tested: {tag}")
+        self.last_tested_tag = tag
+        return self._save()
+
     def _save(self):
         repo_index_service = RepoIndexService()
         repo_index_service.update_repo(self.to_json())

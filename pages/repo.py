@@ -35,16 +35,18 @@ else:
             log.debug(f"Fetching from {remote}")
             remote.fetch()
 
-    latest_tags = [{"tag":str(item),"date": item.commit.committed_datetime} for item in git_repo.get_latest_tags()]
+    latest_tags = [{"tag":str(item),"date": item.commit.committed_datetime} for item in git_repo.get_latest_tags(count=10)]
     col1, col2 = st.columns(2)
     col1.write(repo.git_remote)
     repo_notes = col1.text_area("Notes", key="repo_notes", value=repo.notes)
-    col1.button("Save repo", on_click=repo.set_note, args=[repo_notes])
+    notes_changed = st.session_state["repo_notes"] != repo.notes
+    col1.button("Save notes", on_click=repo.set_note, args=[repo_notes], disabled=(not notes_changed))
     col2.table(latest_tags)
 
     compare_tag_new = st.selectbox(f"New tag, i.e. {latest_tag}", [str(item) for item in git_repo.get_latest_tags()], index=None)
     compare_tag_base = st.text_input(f"Base tag, defaults to last tested tag ({repo.last_tested_tag})", value=repo.last_tested_tag)
-
+    if compare_tag_new is not None:
+        st.button(f"Set {compare_tag_new} as fully tested", on_click=repo.set_last_tested, args=[compare_tag_new])
 
 
     # If the inputs are set, calculate diff
