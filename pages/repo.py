@@ -79,7 +79,11 @@ else:
                 if ".../" in filename:
                     filename = disambiguate_file_path(repo.storage_path, filename).pop()
 
-                new_file = git_repo.get_file_content_at_tag(compare_tag_new, filename)
+                try:
+                    # if a file does not exist in the new tag, a KeyError will be raised
+                    new_file = git_repo.get_file_content_at_tag(compare_tag_new, filename)
+                except KeyError as e:
+                    new_file = ''
                 try:
                     # if a file does not exist in the old tag, a KeyError will be raised
                     old_file = git_repo.get_file_content_at_tag(compare_tag_base, filename)
